@@ -1,0 +1,19 @@
+- name: Install and Connect Tailscale
+        run: |
+          # Download and Install Tailscale
+          $tsUrl = "https://pkgs.tailscale.com/stable/tailscale-setup-latest.msi"
+          $installerPath = "$env:TEMP\tailscale.msi"
+          Invoke-WebRequest -Uri $tsUrl -OutFile $installerPath
+          Start-Process msiexec.exe -ArgumentList "/i", "`"$installerPath`"", "/quiet", "/norestart" -Wait
+
+          # Define the path to the executable
+          $tsExe = "C:\Program Files\Tailscale\tailscale.exe"
+
+          # Authenticate and bring the node online
+          # Use your TAILSCALE_AUTH_KEY from GitHub Secrets
+          & $tsExe up --authkey=${{ secrets.TAILSCALE_AUTH_KEY }} --hostname=BeamNG-Server --accept-routes
+
+          # Retrieve and display the Tailscale IP for connection
+          $tsIP = & $tsExe ip -4
+          echo "TAILSCALE_IP=$tsIP" >> $env:GITHUB_ENV
+          Write-Host "Your RDP Server IP is: $tsIP"
